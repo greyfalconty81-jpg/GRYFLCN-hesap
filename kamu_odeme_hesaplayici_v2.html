@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>4A / 4B / 4C Devlet Ödemeleri Hesaplayıcı | GRYFLCN</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #059669;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+    .signature {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    header p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 440px) { .grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    label { font-size: 12px; font-weight: 600; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; flex: 1; }
+    .btn-excel { background: var(--success); color: #fff; flex: 1; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+    .result-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 13px;
+    }
+    .result-line:last-child { border-bottom: none; }
+    .result-total {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      padding-top: 8px;
+    }
+    .note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 64px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-radius: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+    }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+    .nav-icon { font-size: 16px; }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>Devlet Ödemeleri Hesaplayıcı</h1>
+    <span class="signature">GRYFLCN</span>
+  </div>
+  <p>4/A • 4/B • 4/C | Güncellenebilir Katsayı & Excel (.xls) Çıktısı</p>
+</header>
+
+<div class="container">
+
+  <!-- 4/A SEKME -->
+  <section id="tab-4a" class="tab-panel active">
+    <div class="card">
+      <h2>Kıdem ve İhbar Tazminatı <span class="badge">4/A İşçi</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Aylık Giydirilmiş Brüt Ücret (TL)</label>
+          <input type="number" id="a_brut" value="35000" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Çalışma Süresi (Yıl)</label>
+          <input type="number" id="a_yil" value="5" min="0" />
+        </div>
+        <div class="field">
+          <label>Ek Ay</label>
+          <input type="number" id="a_ay" value="6" min="0" max="11" />
+        </div>
+        <div class="field">
+          <label>Ek Gün</label>
+          <input type="number" id="a_gun" value="15" min="0" max="30" />
+        </div>
+      </div>
+      <div class="field">
+        <label>İhbar Tazminatı Gelir Vergisi Dilimi (%)</label>
+        <select id="a_gv">
+          <option value="0.15">%15</option>
+          <option value="0.20" selected>%20</option>
+          <option value="0.27">%27</option>
+          <option value="0.35">%35</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4AKidem()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4a_kidem')">Excel İndir</button>
+      </div>
+      <div id="res_4a_kidem" class="result-box"></div>
+      <p class="note">Kıdem tazminatı hesabında Ayarlar sekmesindeki Kıdem Tavanı otomatik uygulanır. Kıdemden yalnızca damga vergisi kesilir.</p>
+    </div>
+
+    <div class="card">
+      <h2>Geçici İş Göremezlik & Yıllık İzin <span class="badge">4/A</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Son 3 Ay Brüt Kazanç Toplamı (TL)</label>
+          <input type="number" id="a_ig_3ay" value="105000" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Rapor Türü</label>
+          <select id="a_ig_tur">
+            <option value="ayakta">Ayakta Tedavi (2/3)</option>
+            <option value="yatarak">Yatarak Tedavi (1/2)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Rapor Gün Sayısı</label>
+          <input type="number" id="a_ig_gun" value="10" min="1" />
+        </div>
+        <div class="field">
+          <label>Kullanılmamış Yıllık İzin (Gün)</label>
+          <input type="number" id="a_izin_gun" value="14" min="0" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4AOther()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4a_diger')">Excel İndir</button>
+      </div>
+      <div id="res_4a_diger" class="result-box"></div>
+      <p class="note">İş göremezlikte hastalık raporları için ilk 2 gün SGK tarafından ödenmez (günlük ödeme 3. günden başlar); burada bilgi amaçlı hem toplam hem 2 gün düşülmüş tutar gösterilir.</p>
+    </div>
+  </section>
+
+  <!-- 4/B SEKME -->
+  <section id="tab-4b" class="tab-panel">
+    <div class="card">
+      <h2>İş Sonu Tazminatı <span class="badge">4/B Sözleşmeli</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Aylık Sözleşme Ücreti (Brüt, TL)</label>
+          <input type="number" id="b_ucret" value="42000" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Hizmet Süresi (Yıl)</label>
+          <input type="number" id="b_yil" value="4" min="0" />
+        </div>
+        <div class="field">
+          <label>Ek Ay</label>
+          <input type="number" id="b_ay" value="3" min="0" max="11" />
+        </div>
+        <div class="field">
+          <label>Ek Gün</label>
+          <input type="number" id="b_gun" value="0" min="0" max="30" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4B()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4b_ist')">Excel İndir</button>
+      </div>
+      <div id="res_4b_ist" class="result-box"></div>
+      <p class="note">4/B sözleşmeli personel iş sonu tazminatında kıdem tavanı uygulanır ve damga vergisi kesilir.</p>
+    </div>
+
+    <div class="card">
+      <h2>Geçici Görev Yolluğu <span class="badge">4/B</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Günlük Yevmiye (TL)</label>
+          <input type="number" id="b_yevmiye" value="615" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Görev Gün Sayısı</label>
+          <input type="number" id="b_gun_say" value="3" min="1" />
+        </div>
+        <div class="field">
+          <label>Konaklama Gecelik (TL)</label>
+          <input type="number" id="b_konaklama" value="900" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Ulaşım / Bilet Bedeli (TL)</label>
+          <input type="number" id="b_ulasim" value="1200" step="0.01" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4BYolluk()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4b_yolluk')">Excel İndir</button>
+      </div>
+      <div id="res_4b_yolluk" class="result-box"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sürekli Görev Yolluğu (Taşınma) <span class="badge">4/B</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Günlük Yevmiye (TL)</label>
+          <input type="number" id="b_sg_yevmiye" value="615" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Aile Ferdi Sayısı</label>
+          <input type="number" id="b_sg_aile" value="2" min="0" />
+        </div>
+        <div class="field">
+          <label>Mesafe (km)</label>
+          <input type="number" id="b_sg_km" value="350" min="0" />
+        </div>
+        <div class="field">
+          <label>Yol / Bilet Ek (TL)</label>
+          <input type="number" id="b_sg_ek" value="1500" step="0.01" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4BSurekliYolluk()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4b_surekli_yolluk')">Excel İndir</button>
+      </div>
+      <div id="res_4b_surekli_yolluk" class="result-box"></div>
+      <p class="note">Sürekli görev yolluğunda kendisi için 20 yevmiye, her aile ferdi için 10 yevmiye ve km başına yevmiyenin %5'i hesaplanır.</p>
+    </div>
+  </section>
+
+  <!-- 4/C SEKME -->
+  <section id="tab-4c" class="tab-panel">
+    <div class="card">
+      <h2>Yurt İçi Geçici / Sürekli Görev Yolluğu <span class="badge">4/C Memur</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Yolluk Türü</label>
+          <select id="c_yolluk_tur">
+            <option value="gecici">Geçici Görev Yolluğu</option>
+            <option value="surekli">Sürekli Görev Yolluğu (Taşınma)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Günlük Yevmiye (TL)</label>
+          <input type="number" id="c_yevmiye" value="615" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Görev Gün / Sabit Unsur (20x)</label>
+          <input type="number" id="c_gun" value="4" min="0" />
+        </div>
+        <div class="field">
+          <label>Mesafe (km)</label>
+          <input type="number" id="c_km" value="350" min="0" />
+        </div>
+        <div class="field">
+          <label>Aile Ferdi Sayısı (Sürekli Görev)</label>
+          <input type="number" id="c_aile" value="2" min="0" />
+        </div>
+        <div class="field">
+          <label>Konaklama / Bilet Toplamı (TL)</label>
+          <input type="number" id="c_ek" value="1800" step="0.01" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4CYolluk()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4c_yolluk')">Excel İndir</button>
+      </div>
+      <div id="res_4c_yolluk" class="result-box"></div>
+      <p class="note">Sürekli görevde kendisi için 20 yevmiye, her aile ferdi için 10 yevmiye ve km başına yevmiyenin %5'i hesaplanır.</p>
+    </div>
+
+    <div class="card">
+      <h2>Kişi Borcu (Fazla Ödeme + Faiz) <span class="badge">4/C</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Fazla Ödenen Anapara (TL)</label>
+          <input type="number" id="c_kb_ana" value="10000" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Yıllık Yasal Faiz Oranı (%)</label>
+          <input type="number" id="c_kb_oran" value="24" step="0.1" />
+        </div>
+        <div class="field">
+          <label>Geçen Gün Sayısı</label>
+          <input type="number" id="c_kb_gun" value="120" min="0" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4CKisiBorcu()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4c_kisiborcu')">Excel İndir</button>
+      </div>
+      <div id="res_4c_kisiborcu" class="result-box"></div>
+    </div>
+
+    <div class="card">
+      <h2>Katsayı Farkı / Emekli İkramiyesi Özeti <span class="badge">4/C</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Toplam Gösterge + Ek Gösterge</label>
+          <input type="number" id="c_gosterge" value="4400" step="10" />
+        </div>
+        <div class="field">
+          <label>Hizmet Yılı (İkramiye İçin)</label>
+          <input type="number" id="c_hizmet_yil" value="25" min="0" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calc4CKatsayi()">Hesapla</button>
+        <button class="btn-excel" onclick="exportTable('4c_katsayi')">Excel İndir</button>
+      </div>
+      <div id="res_4c_katsayi" class="result-box"></div>
+    </div>
+  </section>
+
+  <!-- AYARLAR / KATSAYILAR -->
+  <section id="tab-ayar" class="tab-panel">
+    <div class="card">
+      <h2>Güncellenebilir Katsayılar <span class="badge">Kaydedilir</span></h2>
+      <p class="note" style="margin-top:0;margin-bottom:12px;">Katsayılar değiştiğinde buradaki değerleri güncelleyip <b>Kaydet</b> butonuna basın. Tüm 4/A, 4/B ve 4/C hesaplamaları bu değerleri otomatik kullanır.</p>
+      <div class="grid">
+        <div class="field">
+          <label>Memur Maaş Katsayısı</label>
+          <input type="number" id="p_maas_katsayi" step="0.000001" />
+        </div>
+        <div class="field">
+          <label>Taban Aylık Katsayısı</label>
+          <input type="number" id="p_taban_katsayi" step="0.000001" />
+        </div>
+        <div class="field">
+          <label>Yan Ödeme Katsayısı</label>
+          <input type="number" id="p_yan_katsayi" step="0.000001" />
+        </div>
+        <div class="field">
+          <label>Kıdem Tazminatı Tavanı (TL)</label>
+          <input type="number" id="p_kidem_tavan" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Damga Vergisi Oranı</label>
+          <input type="number" id="p_damga" step="0.00001" />
+        </div>
+        <div class="field">
+          <label>Varsayılan Yasal Faiz (%)</label>
+          <input type="number" id="p_faiz" step="0.1" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="saveParams()">Katsayıları Kaydet</button>
+        <button class="btn-outline" onclick="resetParams()">Varsayılana Dön</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('4a', this)"><span class="nav-icon">🧾</span>4/A İşçi</button>
+  <button class="nav-btn" onclick="switchTab('4b', this)"><span class="nav-icon">📄</span>4/B Sözl.</button>
+  <button class="nav-btn" onclick="switchTab('4c', this)"><span class="nav-icon">🏛️</span>4/C Memur</button>
+  <button class="nav-btn" onclick="switchTab('ayar', this)"><span class="nav-icon">⚙️</span>Katsayılar</button>
+</nav>
+
+<div id="toast" class="toast">Kaydedildi</div>
+
+<script>
+  const DEFAULT_PARAMS = {
+    maasKatsayi: 1.012556,
+    tabanKatsayi: 15.848415,
+    yanKatsayi: 0.321115,
+    kidemTavan: 46655.43,
+    damga: 0.00759,
+    faiz: 24
+  };
+
+  let lastResults = {};
+
+  function getParams() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kamu_params') || 'null');
+      return saved ? { ...DEFAULT_PARAMS, ...saved } : { ...DEFAULT_PARAMS };
+    } catch { return { ...DEFAULT_PARAMS }; }
+  }
+
+  function loadParamsToUI() {
+    const p = getParams();
+    document.getElementById('p_maas_katsayi').value = p.maasKatsayi;
+    document.getElementById('p_taban_katsayi').value = p.tabanKatsayi;
+    document.getElementById('p_yan_katsayi').value = p.yanKatsayi;
+    document.getElementById('p_kidem_tavan').value = p.kidemTavan;
+    document.getElementById('p_damga').value = p.damga;
+    document.getElementById('p_faiz').value = p.faiz;
+    document.getElementById('c_kb_oran').value = p.faiz;
+  }
+
+  function saveParams() {
+    const p = {
+      maasKatsayi: parseFloat(document.getElementById('p_maas_katsayi').value) || 0,
+      tabanKatsayi: parseFloat(document.getElementById('p_taban_katsayi').value) || 0,
+      yanKatsayi: parseFloat(document.getElementById('p_yan_katsayi').value) || 0,
+      kidemTavan: parseFloat(document.getElementById('p_kidem_tavan').value) || 0,
+      damga: parseFloat(document.getElementById('p_damga').value) || 0,
+      faiz: parseFloat(document.getElementById('p_faiz').value) || 0
+    };
+    localStorage.setItem('kamu_params', JSON.stringify(p));
+    document.getElementById('c_kb_oran').value = p.faiz;
+    showToast('Katsayılar güncellendi');
+  }
+
+  function resetParams() {
+    localStorage.removeItem('kamu_params');
+    loadParamsToUI();
+    showToast('Varsayılan değerlere dönüldü');
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function fmt(n) {
+    return (isNaN(n) ? 0 : n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+  }
+
+  function renderBox(boxId, rows, totalLabel, totalVal) {
+    const box = document.getElementById(boxId);
+    let html = rows.map(r => `<div class="result-line"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+    html += `<div class="result-line result-total"><span>${totalLabel}</span><span>${totalVal}</span></div>`;
+    box.innerHTML = html;
+    box.classList.add('show');
+  }
+
+  function calc4AKidem() {
+    const p = getParams();
+    const brut = parseFloat(document.getElementById('a_brut').value) || 0;
+    const yil = parseFloat(document.getElementById('a_yil').value) || 0;
+    const ay = parseFloat(document.getElementById('a_ay').value) || 0;
+    const gun = parseFloat(document.getElementById('a_gun').value) || 0;
+    const gv = parseFloat(document.getElementById('a_gv').value) || 0.20;
+
+    const esas = Math.min(brut, p.kidemTavan);
+    const toplamYil = yil + ay / 12 + gun / 365;
+    const kidemBrut = esas * toplamYil;
+    const kidemDamga = kidemBrut * p.damga;
+    const kidemNet = kidemBrut - kidemDamga;
+
+    let ihbarHafta = 2;
+    if (toplamYil >= 3) ihbarHafta = 8;
+    else if (toplamYil >= 1.5) ihbarHafta = 6;
+    else if (toplamYil >= 0.5) ihbarHafta = 4;
+    const ihbarGun = ihbarHafta * 7;
+    const ihbarBrut = (brut / 30) * ihbarGun;
+    const ihbarKesinti = ihbarBrut * (gv + p.damga);
+    const ihbarNet = ihbarBrut - ihbarKesinti;
+
+    const rows = [
+      ['Esas Kıdem Ücreti (Tavanlı)', fmt(esas)],
+      ['Brüt Kıdem Tazminatı', fmt(kidemBrut)],
+      ['Kıdem Damga Vergisi', fmt(kidemDamga)],
+      ['Net Kıdem Tazminatı', fmt(kidemNet)],
+      ['İhbar Süresi / Brüt İhbar', `${ihbarGun} gün / ${fmt(ihbarBrut)}`],
+      ['İhbar GV + DV Kesintisi', fmt(ihbarKesinti)],
+      ['Net İhbar Tazminatı', fmt(ihbarNet)]
+    ];
+    renderBox('res_4a_kidem', rows, 'Toplam Net Ödeme', fmt(kidemNet + ihbarNet));
+    lastResults['4a_kidem'] = {
+      title: '4A_Kidem_Ihbar_Tazminati',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...rows, ['TOPLAM NET', fmt(kidemNet + ihbarNet)]]
+    };
+  }
+
+  function calc4AOther() {
+    const p = getParams();
+    const brut = parseFloat(document.getElementById('a_brut').value) || 0;
+    const ucAy = parseFloat(document.getElementById('a_ig_3ay').value) || 0;
+    const tur = document.getElementById('a_ig_tur').value;
+    const gun = parseFloat(document.getElementById('a_ig_gun').value) || 0;
+    const izinGun = parseFloat(document.getElementById('a_izin_gun').value) || 0;
+
+    const gunlukKazanc = ucAy / 90;
+    const oran = tur === 'ayakta' ? (2 / 3) : 0.5;
+    const odenecekGun = Math.max(0, gun - 2);
+    const igToplam = gunlukKazanc * oran * gun;
+    const igIkiGunHaric = gunlukKazanc * oran * odenecekGun;
+
+    const izinBrut = (brut / 30) * izinGun;
+    const izinNet = izinBrut * (1 - 0.15 - 0.15 - p.damga);
+
+    const rows = [
+      ['Günlük Ortalama Kazanç', fmt(gunlukKazanc)],
+      [`İş Göremezlik (Tüm ${gun} gün)`, fmt(igToplam)],
+      [`İş Göremezlik (İlk 2 gün hariç: ${odenecekGun} gün)`, fmt(igIkiGunHaric)],
+      [`Yıllık İzin Brüt (${izinGun} gün)`, fmt(izinBrut)],
+      ['Yıllık İzin Tahmini Net', fmt(izinNet)]
+    ];
+    renderBox('res_4a_diger', rows, 'Tahmini Toplam (2 gün hariç + İzin)', fmt(igIkiGunHaric + izinNet));
+    lastResults['4a_diger'] = {
+      title: '4A_Is_Goremezlik_Izin',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...rows, ['TOPLAM', fmt(igIkiGunHaric + izinNet)]]
+    };
+  }
+
+  function calc4B() {
+    const p = getParams();
+    const ucret = parseFloat(document.getElementById('b_ucret').value) || 0;
+    const yil = parseFloat(document.getElementById('b_yil').value) || 0;
+    const ay = parseFloat(document.getElementById('b_ay').value) || 0;
+    const gun = parseFloat(document.getElementById('b_gun').value) || 0;
+
+    const esas = Math.min(ucret, p.kidemTavan);
+    const toplamYil = yil + ay / 12 + gun / 365;
+    const brut = esas * toplamYil;
+    const damga = brut * p.damga;
+    const net = brut - damga;
+
+    const rows = [
+      ['Esas Ücret (Tavanlı)', fmt(esas)],
+      ['Toplam Hizmet Süresi', `${toplamYil.toFixed(2)} yıl`],
+      ['Brüt İş Sonu Tazminatı', fmt(brut)],
+      ['Damga Vergisi', fmt(damga)]
+    ];
+    renderBox('res_4b_ist', rows, 'Net İş Sonu Tazminatı', fmt(net));
+    lastResults['4b_ist'] = {
+      title: '4B_Is_Sonu_Tazminati',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...rows, ['NET ÖDEME', fmt(net)]]
+    };
+  }
+
+  function calc4BYolluk() {
+    const p = getParams();
+    const yev = parseFloat(document.getElementById('b_yevmiye').value) || 0;
+    const gun = parseFloat(document.getElementById('b_gun_say').value) || 0;
+    const kon = parseFloat(document.getElementById('b_konaklama').value) || 0;
+    const ulas = parseFloat(document.getElementById('b_ulasim').value) || 0;
+
+    const toplamYev = yev * gun;
+    const toplamKon = kon * Math.max(0, gun - 1);
+    const brut = toplamYev + toplamKon + ulas;
+    const damga = brut * p.damga;
+    const net = brut - damga;
+
+    const rows = [
+      [`Yevmiye (${gun} gün)`, fmt(toplamYev)],
+      [`Konaklama (${Math.max(0, gun - 1)} gece)`, fmt(toplamKon)],
+      ['Ulaşım / Bilet', fmt(ulas)],
+      ['Damga Vergisi', fmt(damga)]
+    ];
+    renderBox('res_4b_yolluk', rows, 'Net Geçici Görev Yolluğu', fmt(net));
+    lastResults['4b_yolluk'] = {
+      title: '4B_Gecici_Gorev_Yollugu',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...rows, ['NET ÖDEME', fmt(net)]]
+    };
+  }
+
+  function calc4BSurekliYolluk() {
+    const p = getParams();
+    const yev = parseFloat(document.getElementById('b_sg_yevmiye').value) || 0;
+    const aile = parseFloat(document.getElementById('b_sg_aile').value) || 0;
+    const km = parseFloat(document.getElementById('b_sg_km').value) || 0;
+    const ek = parseFloat(document.getElementById('b_sg_ek').value) || 0;
+
+    const kendisi = yev * 20;
+    const aileTutar = yev * 10 * aile;
+    const mesafeTutar = km * (yev * 0.05);
+    const brut = kendisi + aileTutar + mesafeTutar + ek;
+    const damga = brut * p.damga;
+    const net = brut - damga;
+
+    const rows = [
+      ['Sabit Unsur (Kendisi - 20x)', fmt(kendisi)],
+      [`Aile Ferdi (${aile} kişi x 10x)`, fmt(aileTutar)],
+      [`Mesafe (${km} km x %5)`, fmt(mesafeTutar)],
+      ['Yol / Bilet Ek', fmt(ek)],
+      ['Damga Vergisi', fmt(damga)]
+    ];
+    renderBox('res_4b_surekli_yolluk', rows, 'Net Sürekli Görev Yolluğu', fmt(net));
+    lastResults['4b_surekli_yolluk'] = {
+      title: '4B_Surekli_Gorev_Yollugu',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...rows, ['NET ÖDEME', fmt(net)]]
+    };
+  }
+
+  function calc4CYolluk() {
+    const p = getParams();
+    const tur = document.getElementById('c_yolluk_tur').value;
+    const yev = parseFloat(document.getElementById('c_yevmiye').value) || 0;
+    const gun = parseFloat(document.getElementById('c_gun').value) || 0;
+    const km = parseFloat(document.getElementById('c_km').value) || 0;
+    const aile = parseFloat(document.getElementById('c_aile').value) || 0;
+    const ek = parseFloat(document.getElementById('c_ek').value) || 0;
+
+    let kalemler = [];
+    let brut = 0;
+    if (tur === 'gecici') {
+      const yevTutar = yev * gun;
+      brut = yevTutar + ek;
+      kalemler = [
+        ['Tür', 'Geçici Görev Yolluğu'],
+        [`Yevmiye (${gun} gün)`, fmt(yevTutar)],
+        ['Konaklama / Ulaşım', fmt(ek)]
+      ];
+    } else {
+      const kendisi = yev * 20;
+      const aileTutar = yev * 10 * aile;
+      const mesafeTutar = km * (yev * 0.05);
+      brut = kendisi + aileTutar + mesafeTutar + ek;
+      kalemler = [
+        ['Tür', 'Sürekli Görev Yolluğu'],
+        ['Sabit Unsur (Kendisi - 20x)', fmt(kendisi)],
+        [`Aile Ferdi (${aile} kişi x 10x)`, fmt(aileTutar)],
+        [`Mesafe (${km} km x %5)`, fmt(mesafeTutar)],
+        ['Yol / Bilet Ek', fmt(ek)]
+      ];
+    }
+    const damga = brut * p.damga;
+    const net = brut - damga;
+    kalemler.push(['Damga Vergisi', fmt(damga)]);
+
+    renderBox('res_4c_yolluk', kalemler, 'Net Yolluk', fmt(net));
+    lastResults['4c_yolluk'] = {
+      title: '4C_Yolluk',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...kalemler, ['NET ÖDEME', fmt(net)]]
+    };
+  }
+
+  function calc4CKisiBorcu() {
+    const ana = parseFloat(document.getElementById('c_kb_ana').value) || 0;
+    const oran = parseFloat(document.getElementById('c_kb_oran').value) || 0;
+    const gun = parseFloat(document.getElementById('c_kb_gun').value) || 0;
+
+    const faiz = ana * (oran / 100) * (gun / 365);
+    const toplam = ana + faiz;
+
+    const rows = [
+      ['Anapara (Fazla Ödeme)', fmt(ana)],
+      ['Yasal Faiz Oranı', `%${oran}`],
+      ['Gün Sayısı', `${gun} gün`],
+      ['İşleyen Faiz', fmt(faiz)]
+    ];
+    renderBox('res_4c_kisiborcu', rows, 'Toplam Kişi Borcu', fmt(toplam));
+    lastResults['4c_kisiborcu'] = {
+      title: '4C_Kisi_Borcu',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...rows, ['TOPLAM BORÇ', fmt(toplam)]]
+    };
+  }
+
+  function calc4CKatsayi() {
+    const p = getParams();
+    const gosterge = parseFloat(document.getElementById('c_gosterge').value) || 0;
+    const yil = parseFloat(document.getElementById('c_hizmet_yil').value) || 0;
+
+    const aylikKalem = gosterge * p.maasKatsayi;
+    const tabanAylik = 1000 * p.tabanKatsayi;
+    const tahminiIkramiye = (aylikKalem + tabanAylik) * yil;
+
+    const rows = [
+      ['Güncel Maaş Katsayısı', p.maasKatsayi.toString()],
+      ['Gösterge Tutarı', fmt(aylikKalem)],
+      ['Taban Aylık Tutarı', fmt(tabanAylik)],
+      ['Hizmet Yılı', `${yil} yıl`]
+    ];
+    renderBox('res_4c_katsayi', rows, 'Yaklaşık İkramiye Bazı', fmt(tahminiIkramiye));
+    lastResults['4c_katsayi'] = {
+      title: '4C_Katsayi_Ikramiye',
+      headers: ['Kalem', 'Tutar / Bilgi'],
+      rows: [...rows, ['YAKLAŞIK TOPLAM', fmt(tahminiIkramiye)]]
+    };
+  }
+
+  function exportTable(key) {
+    const data = lastResults[key];
+    if (!data) {
+      showToast('Önce Hesapla butonuna basın');
+      return;
+    }
+    const tableHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8" /></head>
+      <body>
+        <table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;">
+          <thead>
+            <tr style="background:#0f172a;color:#ffffff;font-weight:bold;">
+              ${data.headers.map(h => `<th style="padding:8px 12px;">${h}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${data.rows.map((r, i) => `
+              <tr style="background:${i === data.rows.length - 1 ? '#e2e8f0' : (i % 2 ? '#f8fafc' : '#ffffff')};font-weight:${i === data.rows.length - 1 ? 'bold' : 'normal'};">
+                ${r.map(c => `<td style="padding:6px 12px;">${c}</td>`).join('')}
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </body></html>`;
+
+    const blob = new Blob(['\uFEFF' + tableHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${data.title}.xls`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`${data.title}.xls indirildi`);
+  }
+
+  loadParamsToUI();
+</script>
+</body>
+</html>
